@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrontierVideo · 团队内部访问验证</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style id="fv-gate-styles">
+    :root {
+      --g-bg: #090b10;
+      --g-surface: #121622;
+      --g-border: rgba(255, 255, 255, 0.1);
+      --g-text: #eef1f7;
+      --g-muted: #98a2b8;
+      --g-visual: #6366f1;
+      --g-footage: #10b981;
+      --g-rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--g-bg);
+      color: var(--g-text);
+      font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #gate-root {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(620px 420px at 20% 15%, rgba(99, 102, 241, 0.16), transparent 62%),
+        radial-gradient(560px 380px at 82% 85%, rgba(16, 185, 129, 0.12), transparent 62%),
+        var(--g-bg);
+    }
+    #gate-root.hidden { display: none; }
+    .gate-card {
+      width: min(440px, 100%);
+      background: linear-gradient(180deg, rgba(20, 25, 39, 0.94), rgba(14, 18, 28, 0.96));
+      border: 1px solid var(--g-border);
+      border-radius: 18px;
+      padding: 32px 28px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .gate-card.shake {
+      animation: gateShake 0.36s ease;
+    }
+    @keyframes gateShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .gate-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .gate-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--g-visual), var(--g-footage));
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+    }
+    .gate-brand h1 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .gate-brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--g-muted);
+    }
+    .gate-desc {
+      margin: 0 0 20px;
+      font-size: 13.8px;
+      line-height: 1.6;
+      color: var(--g-muted);
+    }
+    .gate-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #cfd6e6;
+      margin-bottom: 8px;
+    }
+    .gate-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .gate-input {
+      width: 100%;
+      padding: 12px 58px 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #0a0d15;
+      color: var(--g-text);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .gate-input:focus {
+      border-color: rgba(129, 140, 248, 0.8);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+    .gate-eye {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--g-muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .gate-eye:hover { color: var(--g-text); }
+    .gate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 0 18px;
+      font-size: 12.5px;
+      color: var(--g-muted);
+    }
+    .gate-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .gate-check input { accent-color: var(--g-visual); }
+    .gate-algo {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: #6b7489;
+    }
+    .gate-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(165, 180, 252, 0.35);
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+    }
+    .gate-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(99, 102, 241, 0.42);
+    }
+    .gate-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .gate-error {
+      min-height: 20px;
+      margin: 12px 0 0;
+      font-size: 12.8px;
+      color: var(--g-rose);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="gate-root">
+    <div class="gate-card" id="gateCard">
+      <div class="gate-brand">
+        <div class="gate-mark">FV</div>
+        <div>
+          <h1>FrontierVideo Data Pipeline</h1>
+          <p>Visual &amp; Footage 双轨采集与筛选文档</p>
+        </div>
+      </div>
+
+      <p class="gate-desc">
+        该页面受端到端加密保护（AES-256-GCM），请输入团队访问密码在本地浏览器中解密完整内容。
+      </p>
+
+      <form id="gateForm" autocomplete="off">
+        <label class="gate-label" for="gatePassword">访问密码</label>
+        <div class="gate-input-wrap">
+          <input
+            id="gatePassword"
+            class="gate-input"
+            type="password"
+            placeholder="请输入访问密码"
+            required
+            autofocus
+          />
+          <button type="button" class="gate-eye" id="btnToggleEye">显示</button>
+        </div>
+
+        <div class="gate-row">
+          <label class="gate-check">
+            <input type="checkbox" id="gateRemember" checked />
+            <span>本设备记住 7 天</span>
+          </label>
+          <span class="gate-algo">AES-256-GCM</span>
+        </div>
+
+        <button type="submit" class="gate-btn" id="gateSubmit">解锁查看</button>
+        <div class="gate-error" id="gateError" role="alert"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-root"></div>
+
+  <script>
+    (function () {
+      const SESSION_KEY = "fv_pipeline_gate_pw_v1";
+      const PERSIST_KEY = "fv_pipeline_gate_persist_v1";
+      const TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+      const gateRoot = document.getElementById("gate-root");
+      const gateCard = document.getElementById("gateCard");
+      const gateForm = document.getElementById("gateForm");
+      const gateInput = document.getElementById("gatePassword");
+      const gateRemember = document.getElementById("gateRemember");
+      const gateSubmit = document.getElementById("gateSubmit");
+      const gateError = document.getElementById("gateError");
+      const btnToggleEye = document.getElementById("btnToggleEye");
+      const appRoot = document.getElementById("app-root");
+
+      let cachedEnvelope = null;
+
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+      }
+
+      async function loadEnvelope() {
+        if (cachedEnvelope) return cachedEnvelope;
+        const res = await fetch("./payload.enc.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("无法加载加密数据文件");
+        cachedEnvelope = await res.json();
+        return cachedEnvelope;
+      }
+
+      async function decryptPayload(password) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error("当前浏览器环境不支持 Web Crypto（请使用 HTTPS 或 localhost 访问）");
+        }
+        const env = await loadEnvelope();
+        const enc = new TextEncoder();
+        const keyMaterial = await crypto.subtle.importKey(
+          "raw",
+          enc.encode(password),
+          "PBKDF2",
+          false,
+          ["deriveKey"]
+        );
+        const aesKey = await crypto.subtle.deriveKey(
+          {
+            name: "PBKDF2",
+            salt: b64ToBytes(env.salt),
+            iterations: env.iter,
+            hash: "SHA-256",
+          },
+          keyMaterial,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["decrypt"]
+        );
+        const plainBuf = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: b64ToBytes(env.iv) },
+          aesKey,
+          b64ToBytes(env.ct)
+        );
+        return JSON.parse(new TextDecoder().decode(plainBuf));
+      }
+
+      function clearSavedPassword() {
+        try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+        try { localStorage.removeItem(PERSIST_KEY); } catch {}
+      }
+
+      function savePassword(pw, persist) {
+        try { sessionStorage.setItem(SESSION_KEY, pw); } catch {}
+        if (persist) {
+          try {
+            localStorage.setItem(PERSIST_KEY, JSON.stringify({ pw, exp: Date.now() + TTL_MS }));
+          } catch {}
+        } else {
+          try { localStorage.removeItem(PERSIST_KEY); } catch {}
+        }
+      }
+
+      function readSavedPassword() {
+        try {
+          const s = sessionStorage.getItem(SESSION_KEY);
+          if (s) return s;
+        } catch {}
+        try {
+          const raw = localStorage.getItem(PERSIST_KEY);
+          if (raw) {
+            const obj = JSON.parse(raw);
+            if (obj && obj.pw && obj.exp > Date.now()) return obj.pw;
+            localStorage.removeItem(PERSIST_KEY);
+          }
+        } catch {}
+        return "";
+      }
+
+      function mountUnlocked(bundle) {
+        let styleEl = document.getElementById("fv-unlocked-styles");
+        if (!styleEl) {
+          styleEl = document.createElement("style");
+          styleEl.id = "fv-unlocked-styles";
+          document.head.appendChild(styleEl);
+        }
+        styleEl.textContent = bundle.styles;
+        document.title = bundle.title;
+        gateRoot.classList.add("hidden");
+        appRoot.innerHTML = bundle.bodyHtml;
+        new Function(bundle.dataJs)();
+        new Function(bundle.appJs)();
+
+        const btnLock = document.getElementById("btnLockSite");
+        if (btnLock) {
+          btnLock.addEventListener("click", () => {
+            clearSavedPassword();
+            appRoot.innerHTML = "";
+            if (styleEl) styleEl.remove();
+            delete window.FV_DATA;
+            document.title = "FrontierVideo · 团队内部访问验证";
+            gateInput.value = "";
+            gateError.textContent = "";
+            gateRoot.classList.remove("hidden");
+            gateInput.focus();
+          });
+        }
+      }
+
+      async function tryUnlock(password, persist, silentFail) {
+        gateSubmit.disabled = true;
+        gateSubmit.textContent = "解密验证中...";
+        gateError.textContent = "";
+        try {
+          const bundle = await decryptPayload(password);
+          savePassword(password, persist);
+          mountUnlocked(bundle);
+        } catch (err) {
+          clearSavedPassword();
+          if (!silentFail) {
+            gateError.textContent =
+              err && err.name === "OperationError"
+                ? "密码错误，请重新输入"
+                : (err && err.message) || "解密失败，请重试";
+            gateCard.classList.remove("shake");
+            void gateCard.offsetWidth;
+            gateCard.classList.add("shake");
+            gateInput.select();
+          }
+        } finally {
+          gateSubmit.disabled = false;
+          gateSubmit.textContent = "解锁查看";
+        }
+      }
+
+      btnToggleEye.addEventListener("click", () => {
+        const isPw = gateInput.type === "password";
+        gateInput.type = isPw ? "text" : "password";
+        btnToggleEye.textContent = isPw ? "隐藏" : "显示";
+      });
+
+      gateForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const pw = gateInput.value.trim();
+        if (!pw) return;
+        tryUnlock(pw, gateRemember.checked, false);
+      });
+
+      const saved = readSavedPassword();
+      if (saved) {
+        tryUnlock(saved, true, true);
+      }
+    })();
+  </script>
+</body>
+</html>
